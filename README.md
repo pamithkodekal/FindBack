@@ -1,4 +1,4 @@
-# FindBack — Static Community Directory & FindBack Match
+# Lost & Found — Static Community Directory & FindBack Match
 
 A lightweight, accessible, frontend-only Lost & Found website designed for **GitHub Pages** hosting. No backend, no database, no login, and no external APIs.
 
