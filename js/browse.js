@@ -57,6 +57,8 @@
 
   // Add Demo Report DOM Elements
   const headerReportBtn = document.getElementById("header-report-btn");
+  const listingsAddBtn = document.getElementById("listings-add-btn");
+  const addedItemBanner = document.getElementById("added-item-banner");
   const openDemoReportBtn = document.getElementById("open-demo-report-btn");
   const reportModalBackdrop = document.getElementById("report-modal-backdrop");
   const closeReportModalBtn = document.getElementById("close-report-modal");
@@ -344,6 +346,14 @@
            </div>`
         : "";
 
+    const removeDemoHTML = item.isDemo
+      ? `<div style="margin-top: 0.75rem;">
+           <button type="button" id="detail-remove-demo-btn" class="btn btn-secondary" style="font-size: var(--text-xs);">
+             Remove My Added Item
+           </button>
+         </div>`
+      : "";
+
     listingModalBody.innerHTML = `
       <div class="detail-modal-grid">
         <div>
@@ -381,6 +391,7 @@
             </div>
           </div>
           ${matchShortcutHTML}
+          ${removeDemoHTML}
         </div>
       </div>
     `;
@@ -399,6 +410,17 @@
         state.mode = "match";
         renderModeButtons();
         renderSubcategoryBar();
+        renderActiveView();
+      });
+    }
+
+    const removeDemoBtn = listingModalBody.querySelector("#detail-remove-demo-btn");
+    if (removeDemoBtn && window.LFStorage) {
+      removeDemoBtn.addEventListener("click", () => {
+        window.LFStorage.removeDemoReport(item.id);
+        if (addedItemBanner) addedItemBanner.hidden = true;
+        closeListingModal();
+        populateLocationFilter();
         renderActiveView();
       });
     }
@@ -613,6 +635,9 @@
   function openReportModal() {
     if (!reportModalBackdrop) return;
     populateDemoSubcategories();
+    if (demoStatusSelect) {
+      demoStatusSelect.value = state.mode === "found" ? "found" : "lost";
+    }
     if (demoDateInput && !demoDateInput.value) {
       demoDateInput.value = new Date().toISOString().slice(0, 10);
     }
@@ -621,6 +646,7 @@
     }
     updateReportPreview();
     reportModalBackdrop.hidden = false;
+    updateModalScrollLock();
   }
 
   function bindEvents() {
@@ -716,6 +742,9 @@
     if (headerReportBtn) {
       headerReportBtn.addEventListener("click", openReportModal);
     }
+    if (listingsAddBtn) {
+      listingsAddBtn.addEventListener("click", openReportModal);
+    }
     if (openDemoReportBtn) {
       openDemoReportBtn.addEventListener("click", openReportModal);
     }
@@ -723,9 +752,13 @@
     if (closeReportModalBtn && reportModalBackdrop) {
       closeReportModalBtn.addEventListener("click", () => {
         reportModalBackdrop.hidden = true;
+        updateModalScrollLock();
       });
       reportModalBackdrop.addEventListener("click", (e) => {
-        if (e.target === reportModalBackdrop) reportModalBackdrop.hidden = true;
+        if (e.target === reportModalBackdrop) {
+          reportModalBackdrop.hidden = true;
+          updateModalScrollLock();
+        }
       });
     }
 
@@ -792,8 +825,9 @@
           return;
         }
 
-        window.LFStorage.addDemoReport({
-          status: demoStatusSelect.value,
+        const addedStatus = demoStatusSelect.value === "found" ? "found" : "lost";
+        const result = window.LFStorage.addDemoReport({
+          status: addedStatus,
           category: demoCategorySelect.value,
           subcategory: demoSubcategorySelect.value,
           color: demoColorInput.value.trim(),
@@ -809,10 +843,46 @@
         reportModalBackdrop.hidden = true;
         updateModalScrollLock();
         populateLocationFilter();
-        state.mode = "match";
+
+        state.mode = addedStatus;
+        state.category = "all";
+        state.subcategory = "all";
+        state.location = "all";
+        state.dateDays = "all";
+        state.query = "";
+        searchInput.value = "";
+        searchClear.hidden = true;
+        if (locationFilter) locationFilter.value = "all";
+        if (dateFilter) dateFilter.value = "all";
+
         renderModeButtons();
+        renderCategoryTabs();
         renderSubcategoryBar();
         renderActiveView();
+
+        if (addedItemBanner && result && result.report) {
+          let matchNote = "";
+          if (window.FindBackMatch) {
+            const matches = window.FindBackMatch.findMatches(getListings(), { minScore: 35 }).filter(
+              (m) => m.lostReport.id === result.report.id || m.foundReport.id === result.report.id
+            );
+            if (matches.length > 0) {
+              matchNote = ` <button type="button" id="banner-view-matches" class="btn btn-secondary" style="min-height: 36px; padding: 0.25rem 0.75rem; font-size: var(--text-xs); margin-left: 0.5rem;">View ${matches.length} Potential ${matches.length === 1 ? "Match" : "Matches"} &rarr;</button>`;
+            }
+          }
+          addedItemBanner.hidden = false;
+          addedItemBanner.innerHTML = `<strong>Added to ${addedStatus === "found" ? "Found" : "Lost"} Directory:</strong> &ldquo;${escapeHTML(titleVal)}&rdquo; is now listed locally in your browser.${matchNote}`;
+          const jumpBtn = addedItemBanner.querySelector("#banner-view-matches");
+          if (jumpBtn) {
+            jumpBtn.addEventListener("click", () => {
+              addedItemBanner.hidden = true;
+              state.mode = "match";
+              renderModeButtons();
+              renderSubcategoryBar();
+              renderActiveView();
+            });
+          }
+        }
       });
     }
 

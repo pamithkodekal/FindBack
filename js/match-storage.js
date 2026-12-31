@@ -104,6 +104,12 @@
     return { ok: saved, record };
   }
 
+  function removeDemoReport(reportId) {
+    const existing = getDemoReports();
+    const filtered = existing.filter((item) => item.id !== reportId);
+    return safeWriteArray(REPORTS_KEY, filtered);
+  }
+
   function clearDemoData() {
     try {
       global.localStorage.removeItem(REPORTS_KEY);
@@ -118,6 +124,7 @@
     REQUESTS_KEY,
     getDemoReports,
     addDemoReport,
+    removeDemoReport,
     getAllListings,
     getRecoveryRequests,
     saveRecoveryRequest,
