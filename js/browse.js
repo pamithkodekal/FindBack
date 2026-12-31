@@ -90,6 +90,27 @@
   }
 
   let initialListingId = "";
+  let lastFocusedEl = null;
+
+  function syncURL(listingId) {
+    if (!window.history || typeof window.history.replaceState !== "function") return;
+    const params = new URLSearchParams();
+    if (state.mode && state.mode !== "lost") params.set("mode", state.mode);
+    if (state.category && state.category !== "all") params.set("category", state.category);
+    if (listingId) params.set("listing", listingId);
+    const qs = params.toString();
+    const nextUrl = window.location.pathname + (qs ? "?" + qs : "");
+    window.history.replaceState(null, "", nextUrl);
+  }
+
+  function updateModalScrollLock() {
+    const anyOpen =
+      (listingModalBackdrop && !listingModalBackdrop.hidden) ||
+      (matchModalBackdrop && !matchModalBackdrop.hidden) ||
+      (reportModalBackdrop && !reportModalBackdrop.hidden) ||
+      (lightboxBackdrop && !lightboxBackdrop.hidden);
+    document.body.classList.toggle("modal-open", Boolean(anyOpen));
+  }
 
   function initFromURL() {
     const params = new URLSearchParams(window.location.search);
@@ -255,21 +276,41 @@
     lightboxImg.alt = alt || caption || "Enlarged listing photograph";
     lightboxCaption.textContent = caption || "";
     lightboxBackdrop.hidden = false;
+    updateModalScrollLock();
     closeLightboxBtn.focus();
   }
 
   function closeLightbox() {
     if (!lightboxBackdrop) return;
     lightboxBackdrop.hidden = true;
+    updateModalScrollLock();
   }
 
   function openListingModal(item) {
     if (!listingModalBackdrop || !listingModalBody || !item) return;
+    lastFocusedEl = document.activeElement;
 
     const catText = categories[item.category]?.label || item.category;
     const statusText = item.status === "lost" ? "Lost Report" : "Found Report";
     listingModalTaxonomy.textContent = `${statusText} · ${catText} · ${item.subcategory}`;
     listingModalTitle.textContent = item.title;
+
+    let matchCount = 0;
+    if (window.FindBackMatch) {
+      const allMatches = window.FindBackMatch.findMatches(getListings(), { minScore: 35 });
+      matchCount = allMatches.filter(
+        (m) => m.lostReport.id === item.id || m.foundReport.id === item.id
+      ).length;
+    }
+
+    const matchShortcutHTML =
+      matchCount > 0
+        ? `<div style="margin-top: 1rem;">
+             <button type="button" id="detail-view-matches-btn" class="btn btn-primary">
+               View ${matchCount} Potential ${matchCount === 1 ? "Match" : "Matches"} in FindBack Match &rarr;
+             </button>
+           </div>`
+        : "";
 
     listingModalBody.innerHTML = `
       <div class="detail-modal-grid">
@@ -307,6 +348,7 @@
               <span>${escapeHTML(item.contactNote || "Use FindBack Match to inspect potential matches.")}</span>
             </div>
           </div>
+          ${matchShortcutHTML}
         </div>
       </div>
     `;
@@ -318,13 +360,32 @@
       });
     }
 
+    const viewMatchesBtn = listingModalBody.querySelector("#detail-view-matches-btn");
+    if (viewMatchesBtn) {
+      viewMatchesBtn.addEventListener("click", () => {
+        closeListingModal();
+        state.mode = "match";
+        renderModeButtons();
+        renderSubcategoryBar();
+        renderActiveView();
+      });
+    }
+
     listingModalBackdrop.hidden = false;
+    syncURL(item.id);
+    updateModalScrollLock();
     closeListingModalBtn.focus();
   }
 
   function closeListingModal() {
     if (!listingModalBackdrop) return;
     listingModalBackdrop.hidden = true;
+    syncURL("");
+    updateModalScrollLock();
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+      lastFocusedEl.focus();
+      lastFocusedEl = null;
+    }
   }
 
   function renderListings() {
@@ -396,14 +457,21 @@
 
   function openMatchModal(matchObj) {
     if (!matchModalBackdrop || !matchModalBody || !window.FindBackRenderer) return;
+    lastFocusedEl = document.activeElement;
     window.FindBackRenderer.renderMatchModalContent(matchModalBody, matchObj);
     matchModalBackdrop.hidden = false;
+    updateModalScrollLock();
     closeMatchModalBtn.focus();
   }
 
   function closeMatchModal() {
     if (!matchModalBackdrop) return;
     matchModalBackdrop.hidden = true;
+    updateModalScrollLock();
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+      lastFocusedEl.focus();
+      lastFocusedEl = null;
+    }
   }
 
   function renderMatches() {
@@ -436,6 +504,7 @@
   function renderActiveView() {
     updateMatchCountBadge();
     updateClearFiltersButton();
+    syncURL(listingModalBackdrop && !listingModalBackdrop.hidden ? initialListingId : "");
     if (state.mode === "match") {
       listingsSection.hidden = true;
       matchSection.hidden = false;
@@ -646,9 +715,20 @@
           updateReportPreview();
           return;
         }
+        if (!file.type || !file.type.startsWith("image/")) {
+          if (reportDemoConfirmation) {
+            reportDemoConfirmation.hidden = false;
+            reportDemoConfirmation.textContent = "Please select a valid image file (JPG, PNG, or WebP).";
+          }
+          demoPhotoInput.value = "";
+          uploadedPreviewDataUrl = "";
+          updateReportPreview();
+          return;
+        }
         const reader = new FileReader();
         reader.onload = (ev) => {
           uploadedPreviewDataUrl = String(ev.target?.result || "");
+          if (reportDemoConfirmation) reportDemoConfirmation.hidden = true;
           updateReportPreview();
         };
         reader.readAsDataURL(file);
@@ -660,21 +740,35 @@
         e.preventDefault();
         if (!window.LFStorage) return;
 
+        const titleVal = demoTitleInput.value.trim();
+        const locVal = demoLocationInput.value.trim();
+        const descVal = demoDescInput.value.trim();
+
+        if (!titleVal || !locVal || !descVal) {
+          if (reportDemoConfirmation) {
+            reportDemoConfirmation.hidden = false;
+            reportDemoConfirmation.textContent = "Please enter a valid title, location, and description.";
+          }
+          return;
+        }
+
         window.LFStorage.addDemoReport({
           status: demoStatusSelect.value,
           category: demoCategorySelect.value,
           subcategory: demoSubcategorySelect.value,
-          color: demoColorInput.value,
-          title: demoTitleInput.value,
-          location: demoLocationInput.value,
+          color: demoColorInput.value.trim(),
+          title: titleVal,
+          location: locVal,
           date: demoDateInput.value,
-          shortDescription: demoDescInput.value,
+          shortDescription: descVal,
           image: uploadedPreviewDataUrl
         });
 
         uploadedPreviewDataUrl = "";
         demoReportForm.reset();
         reportModalBackdrop.hidden = true;
+        updateModalScrollLock();
+        populateLocationFilter();
         state.mode = "match";
         renderModeButtons();
         renderSubcategoryBar();
