@@ -1,19 +1,49 @@
 /* ==========================================================================
-   Sample Listings Data (Phase 2 Starter Set — Expanded in Phase 3)
+   Sample Listings Data (Preserved + FindBack Match Demonstration Pairs)
    ========================================================================== */
 
 window.LF_LISTINGS = [
+  {
+    id: "lf-007",
+    status: "lost",
+    category: "items",
+    subcategory: "Wallet",
+    title: "Black Leather Wallet",
+    color: "Black",
+    location: "Central Station, Concourse",
+    date: "2026-12-30",
+    shortDescription: "Black leather bifold wallet with transit pass and silver zipper pocket, lost near Central Station ticket machines.",
+    image: "./assets/images/category-items.jpg",
+    imageAlt: "Personal wallet and everyday belongings on a wooden table",
+    recovered: false
+  },
+  {
+    id: "lf-008",
+    status: "found",
+    category: "items",
+    subcategory: "Wallet",
+    title: "Black Wallet",
+    color: "Black",
+    location: "Central Station, North Exit",
+    date: "2026-12-31",
+    shortDescription: "Found a black leather wallet on the bench by Central Station North Exit with a transit pass inside.",
+    image: "./assets/images/category-items.jpg",
+    imageAlt: "Found black leather wallet on a wooden surface",
+    recovered: false
+  },
   {
     id: "lf-001",
     status: "lost",
     category: "items",
     subcategory: "Wallet",
     title: "Cognac Leather Bifold Wallet",
+    color: "Brown",
     location: "Central Station, Platform 4",
     date: "2026-12-29",
     shortDescription: "Worn brown leather bifold wallet containing transit pass and library card. Initials 'R.M.' embossed inside.",
     image: "./assets/images/category-items.jpg",
-    imageAlt: "Brown leather wallet and personal items on a wooden surface"
+    imageAlt: "Brown leather wallet and personal items on a wooden surface",
+    recovered: false
   },
   {
     id: "lf-002",
@@ -21,11 +51,27 @@ window.LF_LISTINGS = [
     category: "pets",
     subcategory: "Dogs",
     title: "Golden Retriever Mix with Brown Collar",
+    color: "Golden",
     location: "Elmwood Cobblestone Lane",
     date: "2026-12-30",
     shortDescription: "Friendly golden-brown dog wearing a dark leather collar without a tag. Resting safely near the bakery.",
     image: "./assets/images/category-pets.jpg",
-    imageAlt: "Golden-brown dog wearing a leather collar sitting on a cobblestone street"
+    imageAlt: "Golden-brown dog wearing a leather collar sitting on a cobblestone street",
+    recovered: false
+  },
+  {
+    id: "lf-009",
+    status: "lost",
+    category: "pets",
+    subcategory: "Dogs",
+    title: "Golden Retriever Mix Wearing Leather Collar",
+    color: "Golden",
+    location: "Elmwood Park & Bakery Lane",
+    date: "2026-12-30",
+    shortDescription: "Missing golden-brown dog with a dark brown leather collar, last seen near Elmwood Bakery.",
+    image: "./assets/images/category-pets.jpg",
+    imageAlt: "Golden dog with leather collar on cobblestone street",
+    recovered: false
   },
   {
     id: "lf-003",
@@ -33,11 +79,13 @@ window.LF_LISTINGS = [
     category: "people",
     subcategory: "Male",
     title: "Elderly Man in Beige Trench Coat",
+    color: "Beige",
     location: "Riverside Park, North Path",
     date: "2026-12-30",
-    shortDescription: "Last seen walking near the north park benches around 4:15 PM carrying a canvas tote bag. Answers to Arthur.",
+    shortDescription: "Last seen walking near the north park benches around 4:15 PM carrying a canvas tote bag.",
     image: "./assets/images/category-people.jpg",
-    imageAlt: "Person in a beige trench coat walking along a sunlit park pathway"
+    imageAlt: "Person in a beige trench coat walking along a sunlit park pathway",
+    recovered: false
   },
   {
     id: "lf-004",
@@ -45,11 +93,27 @@ window.LF_LISTINGS = [
     category: "items",
     subcategory: "Keys",
     title: "Brass Keyring with Three House Keys",
+    color: "Gold",
     location: "Oakridge Public Library",
     date: "2026-12-28",
     shortDescription: "Set of three brass keys on a round split ring left at the second-floor reading table.",
     image: "./assets/images/category-items.jpg",
-    imageAlt: "Brass keys on a wooden reading table"
+    imageAlt: "Brass keys on a wooden reading table",
+    recovered: false
+  },
+  {
+    id: "lf-010",
+    status: "lost",
+    category: "items",
+    subcategory: "Keys",
+    title: "Three Brass Keys on Split Ring",
+    color: "Gold",
+    location: "Oakridge Library, Reading Room",
+    date: "2026-12-28",
+    shortDescription: "Lost a brass keyring with three house keys while studying on the second floor.",
+    image: "./assets/images/category-items.jpg",
+    imageAlt: "Brass keys on a wooden surface",
+    recovered: false
   },
   {
     id: "lf-005",
@@ -57,11 +121,13 @@ window.LF_LISTINGS = [
     category: "pets",
     subcategory: "Cats",
     title: "Silver Tabby Cat (No Collar)",
+    color: "Silver",
     location: "Maple Street & 9th Ave",
     date: "2026-12-27",
     shortDescription: "Indoor-only silver tabby with green eyes and a small notch on the left ear. Very shy around strangers.",
     image: "./assets/images/category-pets.jpg",
-    imageAlt: "Pet portrait in soft natural daylight"
+    imageAlt: "Pet portrait in soft natural daylight",
+    recovered: false
   },
   {
     id: "lf-006",
@@ -69,10 +135,26 @@ window.LF_LISTINGS = [
     category: "items",
     subcategory: "Watches",
     title: "Vintage Silver Wristwatch with Brown Strap",
+    color: "Silver",
     location: "Harbor Ferry Terminal",
     date: "2026-12-26",
     shortDescription: "Analog wristwatch with a cream dial and brown leather strap found near the ticket counter.",
     image: "./assets/images/category-items.jpg",
-    imageAlt: "Vintage wristwatch with leather strap on a wooden table"
+    imageAlt: "Vintage wristwatch with leather strap on a wooden table",
+    recovered: false
+  },
+  {
+    id: "lf-011",
+    status: "found",
+    category: "items",
+    subcategory: "Laptop",
+    title: "Silver 14-inch Laptop in Sleeve",
+    color: "Silver",
+    location: "Downtown Coffee Roasters",
+    date: "2026-12-20",
+    shortDescription: "Returned to owner — kept as an example of a recovered listing excluded from active matches.",
+    image: "./assets/images/category-items.jpg",
+    imageAlt: "Personal belongings on wooden table",
+    recovered: true
   }
 ];

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./css/tokens.css">
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/browse.css">
+  <link rel="stylesheet" href="./css/match.css">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -47,6 +48,10 @@
           </button>
           <button type="button" id="mode-found" class="mode-btn" data-mode="found" aria-pressed="false">
             Found
+          </button>
+          <button type="button" id="mode-match" class="mode-btn mode-btn-match" data-mode="match" aria-pressed="false">
+            <span>FindBack Match</span>
+            <span id="match-count-pill" class="match-count-pill">0</span>
           </button>
         </div>
       </div>
@@ -100,7 +105,7 @@
     </section>
 
     <!-- Recent Listings -->
-    <section class="listings-section" aria-labelledby="listings-heading">
+    <section id="listings-section" class="listings-section" aria-labelledby="listings-heading">
       <div class="container">
         <div class="listings-header">
           <h2 id="listings-heading" class="listings-heading">Recent Lost Listings</h2>
@@ -120,7 +125,140 @@
         </div>
       </div>
     </section>
+
+    <!-- FindBack Match Section -->
+    <section id="match-section" class="match-section" aria-labelledby="match-heading" hidden>
+      <div class="container">
+        <div class="match-intro">
+          <div>
+            <p class="eyebrow">Intelligent Matching Engine</p>
+            <h2 id="match-heading" class="match-intro-title">FindBack Match Results</h2>
+            <p class="match-intro-copy">
+              Automatically compares active Lost and Found reports across category, description keywords, location proximity, colour, and reporting date&mdash;with full transparent scoring.
+            </p>
+          </div>
+          <div class="match-actions-bar">
+            <button type="button" id="open-demo-report-btn" class="btn btn-primary">
+              + Add Demo Report
+            </button>
+          </div>
+        </div>
+
+        <div class="match-weights-strip" aria-label="Matching factor weights">
+          <span class="match-weight-item"><strong>Category:</strong> 25%</span>
+          <span>&middot;</span>
+          <span class="match-weight-item"><strong>Description:</strong> 30%</span>
+          <span>&middot;</span>
+          <span class="match-weight-item"><strong>Location:</strong> 20%</span>
+          <span>&middot;</span>
+          <span class="match-weight-item"><strong>Colour:</strong> 10%</span>
+          <span>&middot;</span>
+          <span class="match-weight-item"><strong>Date Proximity:</strong> 15%</span>
+        </div>
+
+        <div id="match-list" class="match-list"></div>
+
+        <p class="storage-note">
+          Static GitHub Pages notice: any demonstration reports you add are saved only in your browser&rsquo;s LocalStorage and are not broadcast to other users.
+        </p>
+      </div>
+    </section>
   </main>
+
+  <!-- Match Explanation & Inspection Modal -->
+  <div id="match-modal-backdrop" class="lf-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="match-modal-title" hidden>
+    <div class="lf-modal">
+      <div class="lf-modal-header">
+        <div>
+          <p class="eyebrow">FindBack Match Explanation</p>
+          <h2 id="match-modal-title" class="serif-display" style="margin: 0.25rem 0 0; font-size: 1.75rem;">
+            Potential Match Found
+          </h2>
+        </div>
+        <button type="button" id="close-match-modal" class="lf-modal-close" aria-label="Close match explanation">
+          &times;
+        </button>
+      </div>
+      <div id="match-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Add Demo Report Modal -->
+  <div id="report-modal-backdrop" class="lf-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="report-modal-title" hidden>
+    <div class="lf-modal" style="max-width: 620px;">
+      <div class="lf-modal-header">
+        <div>
+          <p class="eyebrow">Local Demonstration</p>
+          <h2 id="report-modal-title" class="serif-display" style="margin: 0.25rem 0 0; font-size: 1.75rem;">
+            Add Demo Lost or Found Report
+          </h2>
+        </div>
+        <button type="button" id="close-report-modal" class="lf-modal-close" aria-label="Close demo report form">
+          &times;
+        </button>
+      </div>
+
+      <form id="demo-report-form" class="demo-form" style="margin-top: 1.25rem;">
+        <div class="demo-form-row">
+          <div class="form-field">
+            <label for="demo-status">Report Type</label>
+            <select id="demo-status" required>
+              <option value="lost">Lost</option>
+              <option value="found">Found</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="demo-category">Category</label>
+            <select id="demo-category" required>
+              <option value="items">Items</option>
+              <option value="pets">Pets</option>
+              <option value="people">People</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="demo-form-row">
+          <div class="form-field">
+            <label for="demo-subcategory">Subcategory</label>
+            <select id="demo-subcategory" required></select>
+          </div>
+          <div class="form-field">
+            <label for="demo-color">Colour (Optional)</label>
+            <input type="text" id="demo-color" placeholder="e.g. Black, Brown, Golden">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="demo-title">Title</label>
+          <input type="text" id="demo-title" required placeholder="e.g. Black Leather Wallet">
+        </div>
+
+        <div class="demo-form-row">
+          <div class="form-field">
+            <label for="demo-location">Location</label>
+            <input type="text" id="demo-location" required placeholder="e.g. Central Station">
+          </div>
+          <div class="form-field">
+            <label for="demo-date">Date</label>
+            <input type="date" id="demo-date" required>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="demo-desc">Description</label>
+          <textarea id="demo-desc" required placeholder="Describe key identifying features..."></textarea>
+        </div>
+
+        <p class="storage-note" style="margin: 0;">
+          Saved only to your browser&rsquo;s LocalStorage (<code>lf_demo_reports_v1</code>). Sample listings are never overwritten.
+        </p>
+
+        <div>
+          <button type="submit" class="btn btn-primary">Save Demo Report &amp; Run Match</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <footer class="site-footer">
     <div class="container">
@@ -162,6 +300,9 @@
 
   <script src="./js/categories.js"></script>
   <script src="./js/data.js"></script>
+  <script src="./js/match-engine.js"></script>
+  <script src="./js/match-storage.js"></script>
+  <script src="./js/match-renderer.js"></script>
   <script src="./js/browse.js"></script>
 </body>
 </html>

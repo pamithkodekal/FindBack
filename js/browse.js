@@ -1,15 +1,14 @@
 /* ==========================================================================
-   Phase 2 — Main Lost & Found Dashboard Controller
+   Phase 2 + FindBack Match — Dashboard Controller
    ========================================================================== */
 
 (function () {
   "use strict";
 
   const categories = window.LF_CATEGORIES || {};
-  const listings = Array.isArray(window.LF_LISTINGS) ? window.LF_LISTINGS : [];
 
   const state = {
-    mode: "lost",       // "lost" | "found"
+    mode: "lost",       // "lost" | "found" | "match"
     category: "all",    // "all" | "people" | "pets" | "items"
     subcategory: "all", // "all" | specific subcategory string
     query: ""
@@ -23,18 +22,43 @@
   const subcategoryChips = document.getElementById("subcategory-chips");
   const searchInput = document.getElementById("search-input");
   const searchClear = document.getElementById("search-clear");
+  const listingsSection = document.getElementById("listings-section");
   const listingsHeading = document.getElementById("listings-heading");
   const listingsCount = document.getElementById("listings-count");
   const listingsGrid = document.getElementById("listings-grid");
   const emptyState = document.getElementById("empty-state");
   const resetFiltersBtn = document.getElementById("reset-filters-btn");
 
+  // FindBack Match DOM Elements
+  const matchCountPill = document.getElementById("match-count-pill");
+  const matchSection = document.getElementById("match-section");
+  const matchList = document.getElementById("match-list");
+  const matchModalBackdrop = document.getElementById("match-modal-backdrop");
+  const matchModalBody = document.getElementById("match-modal-body");
+  const closeMatchModalBtn = document.getElementById("close-match-modal");
+
+  // Add Demo Report DOM Elements
+  const openDemoReportBtn = document.getElementById("open-demo-report-btn");
+  const reportModalBackdrop = document.getElementById("report-modal-backdrop");
+  const closeReportModalBtn = document.getElementById("close-report-modal");
+  const demoReportForm = document.getElementById("demo-report-form");
+  const demoCategorySelect = document.getElementById("demo-category");
+  const demoSubcategorySelect = document.getElementById("demo-subcategory");
+  const demoDateInput = document.getElementById("demo-date");
+
+  function getListings() {
+    if (window.LFStorage && typeof window.LFStorage.getAllListings === "function") {
+      return window.LFStorage.getAllListings();
+    }
+    return Array.isArray(window.LF_LISTINGS) ? window.LF_LISTINGS : [];
+  }
+
   function initFromURL() {
     const params = new URLSearchParams(window.location.search);
     const cat = (params.get("category") || "").toLowerCase();
     const mode = (params.get("mode") || "").toLowerCase();
 
-    if (mode === "lost" || mode === "found") {
+    if (mode === "lost" || mode === "found" || mode === "match") {
       state.mode = mode;
     }
     if (cat === "people" || cat === "pets" || cat === "items") {
@@ -58,6 +82,12 @@
     return div.innerHTML;
   }
 
+  function updateMatchCountBadge() {
+    if (!matchCountPill || !window.FindBackMatch) return;
+    const allMatches = window.FindBackMatch.findMatches(getListings(), { minScore: 35 });
+    matchCountPill.textContent = String(allMatches.length);
+  }
+
   function renderModeButtons() {
     modeButtons.forEach((btn) => {
       const isActive = btn.dataset.mode === state.mode;
@@ -73,7 +103,7 @@
   }
 
   function renderSubcategoryBar() {
-    if (state.category === "all" || !categories[state.category]) {
+    if (state.mode === "match" || state.category === "all" || !categories[state.category]) {
       subcategoryBar.hidden = true;
       subcategoryChips.innerHTML = "";
       return;
@@ -96,7 +126,7 @@
       chip.addEventListener("click", () => {
         state.subcategory = chip.dataset.subcategory;
         renderSubcategoryBar();
-        renderListings();
+        renderActiveView();
       });
     });
   }
@@ -104,8 +134,9 @@
   function getFilteredListings() {
     const q = state.query.trim().toLowerCase();
 
-    return listings
+    return getListings()
       .filter((item) => {
+        if (item.recovered === true) return false;
         if (item.status !== state.mode) return false;
         if (state.category !== "all" && item.category !== state.category) return false;
         if (state.subcategory !== "all" && item.subcategory !== state.subcategory) return false;
@@ -115,6 +146,7 @@
             item.title,
             item.category,
             item.subcategory,
+            item.color || "",
             item.location,
             item.shortDescription
           ]
@@ -179,12 +211,74 @@
       .join("");
   }
 
+  function openMatchModal(matchObj) {
+    if (!matchModalBackdrop || !matchModalBody || !window.FindBackRenderer) return;
+    window.FindBackRenderer.renderMatchModalContent(matchModalBody, matchObj);
+    matchModalBackdrop.hidden = false;
+    closeMatchModalBtn.focus();
+  }
+
+  function closeMatchModal() {
+    if (!matchModalBackdrop) return;
+    matchModalBackdrop.hidden = true;
+  }
+
+  function renderMatches() {
+    if (!window.FindBackMatch || !window.FindBackRenderer) return;
+    const q = state.query.trim().toLowerCase();
+    let matches = window.FindBackMatch.findMatches(getListings(), {
+      category: state.category,
+      minScore: 35
+    });
+
+    if (q) {
+      matches = matches.filter((m) => {
+        const text = [
+          m.lostReport.title,
+          m.lostReport.shortDescription,
+          m.lostReport.location,
+          m.foundReport.title,
+          m.foundReport.shortDescription,
+          m.foundReport.location
+        ]
+          .join(" ")
+          .toLowerCase();
+        return text.includes(q);
+      });
+    }
+
+    window.FindBackRenderer.renderMatchList(matchList, matches, openMatchModal);
+  }
+
+  function renderActiveView() {
+    updateMatchCountBadge();
+    if (state.mode === "match") {
+      listingsSection.hidden = true;
+      matchSection.hidden = false;
+      renderMatches();
+    } else {
+      matchSection.hidden = true;
+      listingsSection.hidden = false;
+      renderListings();
+    }
+  }
+
+  function populateDemoSubcategories() {
+    if (!demoCategorySelect || !demoSubcategorySelect) return;
+    const cat = demoCategorySelect.value;
+    const subs = categories[cat]?.subcategories || ["Other"];
+    demoSubcategorySelect.innerHTML = subs
+      .map((s) => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`)
+      .join("");
+  }
+
   function bindEvents() {
     modeButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         state.mode = btn.dataset.mode;
         renderModeButtons();
-        renderListings();
+        renderSubcategoryBar();
+        renderActiveView();
       });
     });
 
@@ -194,14 +288,14 @@
         state.subcategory = "all";
         renderCategoryTabs();
         renderSubcategoryBar();
-        renderListings();
+        renderActiveView();
       });
     });
 
     searchInput.addEventListener("input", () => {
       state.query = searchInput.value;
       searchClear.hidden = state.query.length === 0;
-      renderListings();
+      renderActiveView();
     });
 
     searchClear.addEventListener("click", () => {
@@ -209,7 +303,7 @@
       state.query = "";
       searchClear.hidden = true;
       searchInput.focus();
-      renderListings();
+      renderActiveView();
     });
 
     resetFiltersBtn.addEventListener("click", () => {
@@ -220,7 +314,73 @@
       searchClear.hidden = true;
       renderCategoryTabs();
       renderSubcategoryBar();
-      renderListings();
+      renderActiveView();
+    });
+
+    // Match modal events
+    if (closeMatchModalBtn) {
+      closeMatchModalBtn.addEventListener("click", closeMatchModal);
+    }
+    if (matchModalBackdrop) {
+      matchModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === matchModalBackdrop) closeMatchModal();
+      });
+    }
+
+    // Demo report modal events
+    if (openDemoReportBtn && reportModalBackdrop) {
+      openDemoReportBtn.addEventListener("click", () => {
+        populateDemoSubcategories();
+        if (demoDateInput && !demoDateInput.value) {
+          demoDateInput.value = new Date().toISOString().slice(0, 10);
+        }
+        reportModalBackdrop.hidden = false;
+      });
+    }
+
+    if (closeReportModalBtn && reportModalBackdrop) {
+      closeReportModalBtn.addEventListener("click", () => {
+        reportModalBackdrop.hidden = true;
+      });
+      reportModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === reportModalBackdrop) reportModalBackdrop.hidden = true;
+      });
+    }
+
+    if (demoCategorySelect) {
+      demoCategorySelect.addEventListener("change", populateDemoSubcategories);
+    }
+
+    if (demoReportForm) {
+      demoReportForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!window.LFStorage) return;
+
+        window.LFStorage.addDemoReport({
+          status: document.getElementById("demo-status").value,
+          category: demoCategorySelect.value,
+          subcategory: demoSubcategorySelect.value,
+          color: document.getElementById("demo-color").value,
+          title: document.getElementById("demo-title").value,
+          location: document.getElementById("demo-location").value,
+          date: demoDateInput.value,
+          shortDescription: document.getElementById("demo-desc").value
+        });
+
+        demoReportForm.reset();
+        reportModalBackdrop.hidden = true;
+        state.mode = "match";
+        renderModeButtons();
+        renderSubcategoryBar();
+        renderActiveView();
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeMatchModal();
+        if (reportModalBackdrop) reportModalBackdrop.hidden = true;
+      }
     });
   }
 
@@ -229,5 +389,5 @@
   renderModeButtons();
   renderCategoryTabs();
   renderSubcategoryBar();
-  renderListings();
+  renderActiveView();
 })();
