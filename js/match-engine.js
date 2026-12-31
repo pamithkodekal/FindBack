@@ -155,6 +155,8 @@
   }
 
   function scoreLocation(a, b) {
+    const normA = normalizeText(a.location || "");
+    const normB = normalizeText(b.location || "");
     const locA = tokenize(a.location || "");
     const locB = tokenize(b.location || "");
 
@@ -166,14 +168,7 @@
       };
     }
 
-    const setA = new Set(locA);
-    const setB = new Set(locB);
-    let shared = 0;
-    setA.forEach((t) => {
-      if (setB.has(t)) shared += 1;
-    });
-
-    if (normalizeText(a.location) === normalizeText(b.location)) {
+    if (normA === normB) {
       return {
         earned: WEIGHTS.location,
         status: "Exact location",
@@ -181,17 +176,41 @@
       };
     }
 
-    const ratio = shared / Math.min(setA.size, setB.size);
-    const earned = Math.round(Math.min(1, ratio) * WEIGHTS.location);
+    const setA = new Set(locA);
+    const setB = new Set(locB);
+    let shared = 0;
+    setA.forEach((t) => {
+      if (setB.has(t)) shared += 1;
+    });
 
-    let status = "Different areas";
-    if (earned >= 14) status = "Nearby location";
-    else if (earned >= 6) status = "Same general area";
+    if (shared === 0) {
+      return {
+        earned: 0,
+        status: "Different locations",
+        detail: `No shared location terms (${a.location} vs ${b.location})`
+      };
+    }
 
-    const detail =
-      shared > 0
-        ? `${shared} shared location term${shared === 1 ? "" : "s"} (${a.location} / ${b.location})`
-        : `Different locations (${a.location} vs ${b.location})`;
+    const minSize = Math.min(setA.size, setB.size);
+    const unionSize = new Set([...setA, ...setB]).size;
+    const overlapRatio = shared / minSize;
+    const jaccardRatio = shared / unionSize;
+
+    // Blend overlap and Jaccard so a broad city name ("Pune") vs specific street ("Koregaon Park, Pune")
+    // scores as same city/area rather than an exact location match.
+    const blended = overlapRatio * 0.35 + jaccardRatio * 0.65;
+    let earned = Math.round(Math.min(1, blended) * WEIGHTS.location);
+
+    // Reserve full 20/20 for exact normalized match
+    if (earned >= WEIGHTS.location) {
+      earned = WEIGHTS.location - 1;
+    }
+
+    let status = "Weak location overlap";
+    if (earned >= 12) status = "Nearby location";
+    else if (earned >= 7) status = "Same city or general area";
+
+    const detail = `${shared} shared location term${shared === 1 ? "" : "s"} (${a.location} vs ${b.location})`;
 
     return { earned, status, detail };
   }

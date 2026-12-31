@@ -516,6 +516,57 @@
   top: 0;
 }
 
+/* Side-by-Side Match Explanation Table */
+.side-compare-wrap {
+  margin-top: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  background-color: var(--color-surface-elevated);
+}
+
+.side-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+  text-align: left;
+}
+
+.side-compare-table th,
+.side-compare-table td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.side-compare-table th {
+  background-color: var(--color-surface);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.side-compare-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Privacy & Safety Callout */
+.safety-callout {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+  line-height: 1.55;
+}
+
+.safety-callout strong {
+  color: var(--color-ink);
+}
+
 @media (max-width: 768px) {
   .match-pair-grid,
   .compare-grid,

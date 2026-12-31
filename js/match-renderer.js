@@ -151,6 +151,51 @@
       })
       .join("");
 
+    const sideRowsHTML = [
+      {
+        factor: "Category",
+        lostVal: `${lostReport.category} · ${lostReport.subcategory || "General"}`,
+        foundVal: `${foundReport.category} · ${foundReport.subcategory || "General"}`,
+        scoreInfo: breakdown.find((b) => b.key === "category")
+      },
+      {
+        factor: "Description",
+        lostVal: lostReport.title,
+        foundVal: foundReport.title,
+        scoreInfo: breakdown.find((b) => b.key === "description")
+      },
+      {
+        factor: "Location",
+        lostVal: lostReport.location || "Not specified",
+        foundVal: foundReport.location || "Not specified",
+        scoreInfo: breakdown.find((b) => b.key === "location")
+      },
+      {
+        factor: "Colour",
+        lostVal: lostReport.color || "Not specified",
+        foundVal: foundReport.color || "Not specified",
+        scoreInfo: breakdown.find((b) => b.key === "colour")
+      },
+      {
+        factor: "Date",
+        lostVal: formatDate(lostReport.date),
+        foundVal: formatDate(foundReport.date),
+        scoreInfo: breakdown.find((b) => b.key === "date")
+      }
+    ]
+      .map((row) => {
+        const pts = row.scoreInfo ? `${row.scoreInfo.earned}/${row.scoreInfo.weight} pts (${row.scoreInfo.status})` : "";
+        return `
+          <tr>
+            <td><strong>${escapeHTML(row.factor)}</strong></td>
+            <td>${escapeHTML(row.lostVal)}</td>
+            <td>${escapeHTML(row.foundVal)}</td>
+            <td>${escapeHTML(pts)}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
     const privacyHTML = isSensitive
       ? `<div class="privacy-notice"><strong>Privacy Safeguard (${escapeHTML(lostReport.category)}):</strong> Direct phone numbers, personal addresses, and sensitive identifying details are withheld in this public preview.</div>`
       : "";
@@ -166,7 +211,28 @@
         <div class="breakdown-list">${breakdownHTML}</div>
       </div>
 
+      <div class="breakdown-section">
+        <h3 class="breakdown-title">Side-by-Side Match Explanation</h3>
+        <div class="side-compare-wrap">
+          <table class="side-compare-table">
+            <thead>
+              <tr>
+                <th>Attribute</th>
+                <th>Lost Report</th>
+                <th>Found Report</th>
+                <th>Match Reason</th>
+              </tr>
+            </thead>
+            <tbody>${sideRowsHTML}</tbody>
+          </table>
+        </div>
+      </div>
+
       ${privacyHTML}
+
+      <div class="safety-callout">
+        <strong>Safety &amp; Verification Guidance:</strong> Meet only in well-lit public places or hand over found items to an official station/venue lost-and-found desk. Never share Aadhaar, PAN, passport, or bank details in public listings.
+      </div>
 
       <div class="compare-grid">
         <div class="compare-box">
