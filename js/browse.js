@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Phase 2 + FindBack Match — Dashboard Controller
+   Phase 2 + Phase 3 + FindBack Match — Dashboard Controller
    ========================================================================== */
 
 (function () {
@@ -11,7 +11,8 @@
     mode: "lost",       // "lost" | "found" | "match"
     category: "all",    // "all" | "people" | "pets" | "items"
     subcategory: "all", // "all" | specific subcategory string
-    query: ""
+    query: "",
+    sort: "newest"      // "newest" | "oldest"
   };
 
   // DOM Elements
@@ -22,12 +23,24 @@
   const subcategoryChips = document.getElementById("subcategory-chips");
   const searchInput = document.getElementById("search-input");
   const searchClear = document.getElementById("search-clear");
+  const sortSelect = document.getElementById("sort-select");
   const listingsSection = document.getElementById("listings-section");
   const listingsHeading = document.getElementById("listings-heading");
   const listingsCount = document.getElementById("listings-count");
   const listingsGrid = document.getElementById("listings-grid");
   const emptyState = document.getElementById("empty-state");
   const resetFiltersBtn = document.getElementById("reset-filters-btn");
+
+  // Individual Listing Detail & Lightbox DOM Elements
+  const listingModalBackdrop = document.getElementById("listing-modal-backdrop");
+  const listingModalTaxonomy = document.getElementById("listing-modal-taxonomy");
+  const listingModalTitle = document.getElementById("listing-modal-title");
+  const listingModalBody = document.getElementById("listing-modal-body");
+  const closeListingModalBtn = document.getElementById("close-listing-modal");
+  const lightboxBackdrop = document.getElementById("lightbox-backdrop");
+  const lightboxImg = document.getElementById("lightbox-img");
+  const lightboxCaption = document.getElementById("lightbox-caption");
+  const closeLightboxBtn = document.getElementById("close-lightbox");
 
   // FindBack Match DOM Elements
   const matchCountPill = document.getElementById("match-count-pill");
@@ -78,7 +91,7 @@
 
   function escapeHTML(str) {
     const div = document.createElement("div");
-    div.textContent = str;
+    div.textContent = str == null ? "" : String(str);
     return div.innerHTML;
   }
 
@@ -156,7 +169,88 @@
         }
         return true;
       })
-      .sort((a, b) => new Date(b.date) - new Date(a.date));
+      .sort((a, b) => {
+        const diff = new Date(b.date) - new Date(a.date);
+        return state.sort === "oldest" ? -diff : diff;
+      });
+  }
+
+  function openLightbox(src, alt, caption) {
+    if (!lightboxBackdrop || !lightboxImg) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || caption || "Enlarged listing photograph";
+    lightboxCaption.textContent = caption || "";
+    lightboxBackdrop.hidden = false;
+    closeLightboxBtn.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightboxBackdrop) return;
+    lightboxBackdrop.hidden = true;
+  }
+
+  function openListingModal(item) {
+    if (!listingModalBackdrop || !listingModalBody || !item) return;
+
+    const catText = categories[item.category]?.label || item.category;
+    const statusText = item.status === "lost" ? "Lost Report" : "Found Report";
+    listingModalTaxonomy.textContent = `${statusText} · ${catText} · ${item.subcategory}`;
+    listingModalTitle.textContent = item.title;
+
+    listingModalBody.innerHTML = `
+      <div class="detail-modal-grid">
+        <div>
+          <button type="button" id="detail-photo-zoom" class="detail-photo-btn" aria-label="View larger photograph of ${escapeHTML(item.title)}">
+            <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.imageAlt || item.title)}">
+            <span class="detail-zoom-hint">Click to enlarge</span>
+          </button>
+        </div>
+
+        <div>
+          <p style="margin: 0; font-size: var(--text-base); color: var(--color-ink); line-height: 1.6;">
+            ${escapeHTML(item.shortDescription)}
+          </p>
+
+          <div class="detail-info-list">
+            <div class="detail-info-row">
+              <strong>Location</strong>
+              <span>${escapeHTML(item.location || "Not specified")}</span>
+            </div>
+            <div class="detail-info-row">
+              <strong>Date Reported</strong>
+              <span>${escapeHTML(formatDate(item.date))}</span>
+            </div>
+            <div class="detail-info-row">
+              <strong>Colour</strong>
+              <span>${escapeHTML(item.color || "Not specified")}</span>
+            </div>
+            <div class="detail-info-row">
+              <strong>Identifying Details</strong>
+              <span>${escapeHTML(item.identifyingDetails || "See description above.")}</span>
+            </div>
+            <div class="detail-info-row">
+              <strong>Contact &amp; Verification</strong>
+              <span>${escapeHTML(item.contactNote || "Use FindBack Match to inspect potential matches.")}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const zoomBtn = listingModalBody.querySelector("#detail-photo-zoom");
+    if (zoomBtn) {
+      zoomBtn.addEventListener("click", () => {
+        openLightbox(item.image, item.imageAlt, item.title);
+      });
+    }
+
+    listingModalBackdrop.hidden = false;
+    closeListingModalBtn.focus();
+  }
+
+  function closeListingModal() {
+    if (!listingModalBackdrop) return;
+    listingModalBackdrop.hidden = true;
   }
 
   function renderListings() {
@@ -185,7 +279,7 @@
         const catText = categories[item.category]?.label || item.category;
 
         return `
-          <article class="listing-card" data-id="${escapeHTML(item.id)}">
+          <article class="listing-card" data-id="${escapeHTML(item.id)}" tabindex="0" role="button" aria-label="View details for ${escapeHTML(item.title)}">
             <div class="listing-media">
               <img
                 src="${escapeHTML(item.image)}"
@@ -200,6 +294,7 @@
               <span class="listing-taxonomy">${escapeHTML(catText)} &middot; ${escapeHTML(item.subcategory)}</span>
               <h3 class="listing-title">${escapeHTML(item.title)}</h3>
               <p class="listing-desc">${escapeHTML(item.shortDescription)}</p>
+              <span class="listing-card-action">View details &amp; photo &rarr;</span>
               <div class="listing-meta">
                 <span>${escapeHTML(item.location)}</span>
                 <time datetime="${escapeHTML(item.date)}">${escapeHTML(formatDate(item.date))}</time>
@@ -209,6 +304,20 @@
         `;
       })
       .join("");
+
+    listingsGrid.querySelectorAll(".listing-card").forEach((card) => {
+      const openHandler = () => {
+        const item = filtered.find((entry) => entry.id === card.dataset.id);
+        if (item) openListingModal(item);
+      };
+      card.addEventListener("click", openHandler);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openHandler();
+        }
+      });
+    });
   }
 
   function openMatchModal(matchObj) {
@@ -306,6 +415,13 @@
       renderActiveView();
     });
 
+    if (sortSelect) {
+      sortSelect.addEventListener("change", () => {
+        state.sort = sortSelect.value;
+        renderListings();
+      });
+    }
+
     resetFiltersBtn.addEventListener("click", () => {
       state.category = "all";
       state.subcategory = "all";
@@ -316,6 +432,24 @@
       renderSubcategoryBar();
       renderActiveView();
     });
+
+    // Listing detail modal & lightbox events
+    if (closeListingModalBtn) {
+      closeListingModalBtn.addEventListener("click", closeListingModal);
+    }
+    if (listingModalBackdrop) {
+      listingModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === listingModalBackdrop) closeListingModal();
+      });
+    }
+    if (closeLightboxBtn) {
+      closeLightboxBtn.addEventListener("click", closeLightbox);
+    }
+    if (lightboxBackdrop) {
+      lightboxBackdrop.addEventListener("click", (e) => {
+        if (e.target === lightboxBackdrop) closeLightbox();
+      });
+    }
 
     // Match modal events
     if (closeMatchModalBtn) {
@@ -378,8 +512,13 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        closeMatchModal();
-        if (reportModalBackdrop) reportModalBackdrop.hidden = true;
+        if (lightboxBackdrop && !lightboxBackdrop.hidden) {
+          closeLightbox();
+        } else {
+          closeListingModal();
+          closeMatchModal();
+          if (reportModalBackdrop) reportModalBackdrop.hidden = true;
+        }
       }
     });
   }

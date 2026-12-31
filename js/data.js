@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Sample Listings Data (Preserved + FindBack Match Demonstration Pairs)
+   Sample Listings Data — Phase 3 Expanded Gallery & FindBack Match Pairs
    ========================================================================== */
 
 window.LF_LISTINGS = [
@@ -12,9 +12,11 @@ window.LF_LISTINGS = [
     color: "Black",
     location: "Central Station, Concourse",
     date: "2026-12-30",
-    shortDescription: "Black leather bifold wallet with transit pass and silver zipper pocket, lost near Central Station ticket machines.",
-    image: "./assets/images/category-items.jpg",
-    imageAlt: "Personal wallet and everyday belongings on a wooden table",
+    shortDescription: "Black pebbled leather bifold wallet with transit pass and silver zipper pocket, lost near Central Station ticket machines.",
+    identifyingDetails: "Pebbled black grain leather, silver internal coin zipper, blue metro transit card.",
+    contactNote: "Check with Central Station Lost Property Desk or submit a FindBack Match inquiry.",
+    image: "./assets/images/listing-wallet-black.jpg",
+    imageAlt: "Black pebbled leather bifold wallet resting on a stone station bench",
     recovered: false
   },
   {
@@ -27,8 +29,42 @@ window.LF_LISTINGS = [
     location: "Central Station, North Exit",
     date: "2026-12-31",
     shortDescription: "Found a black leather wallet on the bench by Central Station North Exit with a transit pass inside.",
-    image: "./assets/images/category-items.jpg",
-    imageAlt: "Found black leather wallet on a wooden surface",
+    identifyingDetails: "Black bifold leather wallet turned in to the North Exit station attendant.",
+    contactNote: "Held at Central Station North Exit kiosk; describe card contents to claim.",
+    image: "./assets/images/listing-wallet-black.jpg",
+    imageAlt: "Black leather wallet found on a station stone bench",
+    recovered: false
+  },
+  {
+    id: "lf-012",
+    status: "found",
+    category: "items",
+    subcategory: "Mobile Phone",
+    title: "Smartphone in Matte Teal Case",
+    color: "Teal",
+    location: "Corner Roastery Cafe, 4th St",
+    date: "2026-12-31",
+    shortDescription: "Modern smartphone in a matte dark teal silicone case left on the wooden window table beside an espresso cup.",
+    identifyingDetails: "Dark teal bumper case, lock screen wallpaper shows mountain ridge.",
+    contactNote: "Left with the barista at Corner Roastery Cafe; unlock or verify wallpaper to claim.",
+    image: "./assets/images/listing-phone.jpg",
+    imageAlt: "Smartphone in a matte dark teal case on a wooden cafe table",
+    recovered: false
+  },
+  {
+    id: "lf-013",
+    status: "lost",
+    category: "items",
+    subcategory: "Bags",
+    title: "Olive Canvas Commuter Backpack",
+    color: "Green",
+    location: "Westbound Platform 2",
+    date: "2026-12-30",
+    shortDescription: "Minimalist olive green canvas backpack with brass buckle straps, accidentally left beside the wooden platform bench.",
+    identifyingDetails: "Two brass front snaps, woven luggage tag inside front pocket.",
+    contactNote: "Please contact the Westbound station master office if spotted.",
+    image: "./assets/images/listing-backpack.jpg",
+    imageAlt: "Olive canvas backpack resting beside a wooden train platform bench",
     recovered: false
   },
   {
@@ -41,8 +77,10 @@ window.LF_LISTINGS = [
     location: "Central Station, Platform 4",
     date: "2026-12-29",
     shortDescription: "Worn brown leather bifold wallet containing transit pass and library card. Initials 'R.M.' embossed inside.",
+    identifyingDetails: "Warm cognac leather patina, embossed initials 'R.M.' on inner fold.",
+    contactNote: "Reach out via station lost-and-found desk with reference #LF-001.",
     image: "./assets/images/category-items.jpg",
-    imageAlt: "Brown leather wallet and personal items on a wooden surface",
+    imageAlt: "Cognac brown leather wallet and personal items on an oak table",
     recovered: false
   },
   {
@@ -55,6 +93,8 @@ window.LF_LISTINGS = [
     location: "Elmwood Cobblestone Lane",
     date: "2026-12-30",
     shortDescription: "Friendly golden-brown dog wearing a dark leather collar without a tag. Resting safely near the bakery.",
+    identifyingDetails: "Medium build, dark brown leather collar with brass buckle, calm temperament.",
+    contactNote: "Currently cared for by Elmwood Neighborhood Vet Clinic (privacy-protected contact).",
     image: "./assets/images/category-pets.jpg",
     imageAlt: "Golden-brown dog wearing a leather collar sitting on a cobblestone street",
     recovered: false
@@ -69,6 +109,8 @@ window.LF_LISTINGS = [
     location: "Elmwood Park & Bakery Lane",
     date: "2026-12-30",
     shortDescription: "Missing golden-brown dog with a dark brown leather collar, last seen near Elmwood Bakery.",
+    identifyingDetails: "Answers to 'Barnaby', microchipped, wearing a plain brown leather collar.",
+    contactNote: "Contact local Elmwood community pet desk with microchip verification.",
     image: "./assets/images/category-pets.jpg",
     imageAlt: "Golden dog with leather collar on cobblestone street",
     recovered: false
@@ -83,6 +125,8 @@ window.LF_LISTINGS = [
     location: "Riverside Park, North Path",
     date: "2026-12-30",
     shortDescription: "Last seen walking near the north park benches around 4:15 PM carrying a canvas tote bag.",
+    identifyingDetails: "Beige belted trench coat, dark trousers, canvas tote bag, grey sneakers.",
+    contactNote: "If seen, please notify local park ranger station or community safety desk.",
     image: "./assets/images/category-people.jpg",
     imageAlt: "Person in a beige trench coat walking along a sunlit park pathway",
     recovered: false
@@ -97,8 +141,10 @@ window.LF_LISTINGS = [
     location: "Oakridge Public Library",
     date: "2026-12-28",
     shortDescription: "Set of three brass keys on a round split ring left at the second-floor reading table.",
-    image: "./assets/images/category-items.jpg",
-    imageAlt: "Brass keys on a wooden reading table",
+    identifyingDetails: "Three notched brass keys on a solid brass split ring.",
+    contactNote: "Held at Oakridge Public Library main circulation desk.",
+    image: "./assets/images/listing-keys.jpg",
+    imageAlt: "Three brass house keys on a keyring lying on a wooden library desk",
     recovered: false
   },
   {
@@ -111,8 +157,10 @@ window.LF_LISTINGS = [
     location: "Oakridge Library, Reading Room",
     date: "2026-12-28",
     shortDescription: "Lost a brass keyring with three house keys while studying on the second floor.",
-    image: "./assets/images/category-items.jpg",
-    imageAlt: "Brass keys on a wooden surface",
+    identifyingDetails: "Three matching brass house keys without fobs on a round brass ring.",
+    contactNote: "Check Oakridge Library circulation desk or match via FindBack Match.",
+    image: "./assets/images/listing-keys.jpg",
+    imageAlt: "Brass keyring with three keys on a wooden table",
     recovered: false
   },
   {
@@ -125,8 +173,10 @@ window.LF_LISTINGS = [
     location: "Maple Street & 9th Ave",
     date: "2026-12-27",
     shortDescription: "Indoor-only silver tabby with green eyes and a small notch on the left ear. Very shy around strangers.",
-    image: "./assets/images/category-pets.jpg",
-    imageAlt: "Pet portrait in soft natural daylight",
+    identifyingDetails: "Silver-grey striped coat, bright green eyes, small notch on left ear.",
+    contactNote: "Please do not chase; report sightings to Maple Street community board.",
+    image: "./assets/images/listing-cat.jpg",
+    imageAlt: "Silver tabby cat with green eyes sitting beside a brick garden wall",
     recovered: false
   },
   {
@@ -139,8 +189,10 @@ window.LF_LISTINGS = [
     location: "Harbor Ferry Terminal",
     date: "2026-12-26",
     shortDescription: "Analog wristwatch with a cream dial and brown leather strap found near the ticket counter.",
-    image: "./assets/images/category-items.jpg",
-    imageAlt: "Vintage wristwatch with leather strap on a wooden table",
+    identifyingDetails: "Cream dial with Arabic numerals, small seconds sub-dial, stitched brown leather band.",
+    contactNote: "Held at Harbor Ferry Terminal lost-and-found office.",
+    image: "./assets/images/listing-watch.jpg",
+    imageAlt: "Vintage silver analog wristwatch with brown leather strap on a stone ledge",
     recovered: false
   },
   {
@@ -153,6 +205,8 @@ window.LF_LISTINGS = [
     location: "Downtown Coffee Roasters",
     date: "2026-12-20",
     shortDescription: "Returned to owner — kept as an example of a recovered listing excluded from active matches.",
+    identifyingDetails: "Recovered and returned to owner.",
+    contactNote: "Case closed.",
     image: "./assets/images/category-items.jpg",
     imageAlt: "Personal belongings on wooden table",
     recovered: true
