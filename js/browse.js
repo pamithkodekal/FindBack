@@ -191,10 +191,23 @@
     });
   }
 
+  const MAJOR_INDIAN_CITIES = [
+    "Bengaluru",
+    "Pune",
+    "Mumbai",
+    "Delhi",
+    "Bhopal",
+    "Indore",
+    "Nashik",
+    "Vijayapura",
+    "Hubballi",
+    "Latur"
+  ];
+
   function populateLocationFilter() {
     if (!locationFilter) return;
     const current = state.location;
-    const locs = Array.from(
+    const listingLocs = Array.from(
       new Set(
         getListings()
           .filter((i) => i.recovered !== true && i.location)
@@ -202,11 +215,24 @@
       )
     ).sort((a, b) => a.localeCompare(b));
 
+    const cityOptions = MAJOR_INDIAN_CITIES.map(
+      (city) => `<option value="${escapeHTML(city)}">${escapeHTML(city)}</option>`
+    ).join("");
+
+    const specificOptions = listingLocs
+      .filter((loc) => !MAJOR_INDIAN_CITIES.includes(loc))
+      .map((loc) => `<option value="${escapeHTML(loc)}">${escapeHTML(loc)}</option>`)
+      .join("");
+
     locationFilter.innerHTML =
       '<option value="all">All Locations</option>' +
-      locs.map((loc) => `<option value="${escapeHTML(loc)}">${escapeHTML(loc)}</option>`).join("");
+      `<optgroup label="Major Indian Cities">${cityOptions}</optgroup>` +
+      (specificOptions
+        ? `<optgroup label="Listing Locations">${specificOptions}</optgroup>`
+        : "");
 
-    if (locs.includes(current)) {
+    const allValues = ["all", ...MAJOR_INDIAN_CITIES, ...listingLocs];
+    if (allValues.includes(current)) {
       locationFilter.value = current;
     } else {
       state.location = "all";
@@ -237,6 +263,12 @@
     clearFiltersBtn.hidden = !hasFilter;
   }
 
+  function matchesLocationFilter(itemLocation, selectedLocation) {
+    if (selectedLocation === "all") return true;
+    if (!itemLocation) return false;
+    return itemLocation.toLowerCase().includes(selectedLocation.toLowerCase());
+  }
+
   function getFilteredListings() {
     const q = state.query.trim().toLowerCase();
 
@@ -246,7 +278,7 @@
         if (item.status !== state.mode) return false;
         if (state.category !== "all" && item.category !== state.category) return false;
         if (state.subcategory !== "all" && item.subcategory !== state.subcategory) return false;
-        if (state.location !== "all" && item.location !== state.location) return false;
+        if (!matchesLocationFilter(item.location, state.location)) return false;
         if (!matchesDateRange(item.date, state.dateDays)) return false;
 
         if (q) {
@@ -481,6 +513,14 @@
       category: state.category,
       minScore: 35
     });
+
+    if (state.location !== "all") {
+      matches = matches.filter(
+        (m) =>
+          matchesLocationFilter(m.lostReport.location, state.location) ||
+          matchesLocationFilter(m.foundReport.location, state.location)
+      );
+    }
 
     if (q) {
       matches = matches.filter((m) => {
