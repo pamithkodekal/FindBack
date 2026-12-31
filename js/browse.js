@@ -51,13 +51,31 @@
   const closeMatchModalBtn = document.getElementById("close-match-modal");
 
   // Add Demo Report DOM Elements
+  const headerReportBtn = document.getElementById("header-report-btn");
   const openDemoReportBtn = document.getElementById("open-demo-report-btn");
   const reportModalBackdrop = document.getElementById("report-modal-backdrop");
   const closeReportModalBtn = document.getElementById("close-report-modal");
   const demoReportForm = document.getElementById("demo-report-form");
+  const demoStatusSelect = document.getElementById("demo-status");
   const demoCategorySelect = document.getElementById("demo-category");
   const demoSubcategorySelect = document.getElementById("demo-subcategory");
+  const demoColorInput = document.getElementById("demo-color");
+  const demoTitleInput = document.getElementById("demo-title");
+  const demoLocationInput = document.getElementById("demo-location");
   const demoDateInput = document.getElementById("demo-date");
+  const demoDescInput = document.getElementById("demo-desc");
+  const demoPhotoInput = document.getElementById("demo-photo");
+  const previewReportBtn = document.getElementById("preview-report-btn");
+  const previewCardImg = document.getElementById("preview-card-img");
+  const previewCardBadge = document.getElementById("preview-card-badge");
+  const previewCardTaxonomy = document.getElementById("preview-card-taxonomy");
+  const previewCardTitle = document.getElementById("preview-card-title");
+  const previewCardDesc = document.getElementById("preview-card-desc");
+  const previewCardLocation = document.getElementById("preview-card-location");
+  const previewCardDate = document.getElementById("preview-card-date");
+  const reportDemoConfirmation = document.getElementById("report-demo-confirmation");
+
+  let uploadedPreviewDataUrl = "";
 
   function getListings() {
     if (window.LFStorage && typeof window.LFStorage.getAllListings === "function") {
@@ -66,10 +84,13 @@
     return Array.isArray(window.LF_LISTINGS) ? window.LF_LISTINGS : [];
   }
 
+  let initialListingId = "";
+
   function initFromURL() {
     const params = new URLSearchParams(window.location.search);
     const cat = (params.get("category") || "").toLowerCase();
     const mode = (params.get("mode") || "").toLowerCase();
+    initialListingId = params.get("listing") || "";
 
     if (mode === "lost" || mode === "found" || mode === "match") {
       state.mode = mode;
@@ -381,6 +402,49 @@
       .join("");
   }
 
+  function updateReportPreview() {
+    if (!previewCardTitle) return;
+    const status = demoStatusSelect ? demoStatusSelect.value : "lost";
+    const cat = demoCategorySelect ? demoCategorySelect.value : "items";
+    const sub = demoSubcategorySelect ? demoSubcategorySelect.value : "Other";
+    const title = (demoTitleInput?.value || "").trim() || "Your Report Title";
+    const desc =
+      (demoDescInput?.value || "").trim() ||
+      "Enter details on the left to see a live preview of your report.";
+    const loc = (demoLocationInput?.value || "").trim() || "Location";
+    const dateVal = demoDateInput?.value || "";
+
+    previewCardBadge.textContent = status === "found" ? "Found" : "Lost";
+    previewCardBadge.className =
+      "status-badge " + (status === "found" ? "status-badge--found" : "status-badge--lost");
+
+    const catLabel = categories[cat]?.label || cat;
+    previewCardTaxonomy.textContent = `${catLabel} · ${sub}`;
+    previewCardTitle.textContent = title;
+    previewCardDesc.textContent = desc;
+    previewCardLocation.textContent = loc;
+    previewCardDate.textContent = dateVal ? formatDate(dateVal) : "Today";
+
+    if (uploadedPreviewDataUrl) {
+      previewCardImg.src = uploadedPreviewDataUrl;
+    } else {
+      previewCardImg.src = `./assets/images/category-${cat}.jpg`;
+    }
+  }
+
+  function openReportModal() {
+    if (!reportModalBackdrop) return;
+    populateDemoSubcategories();
+    if (demoDateInput && !demoDateInput.value) {
+      demoDateInput.value = new Date().toISOString().slice(0, 10);
+    }
+    if (reportDemoConfirmation) {
+      reportDemoConfirmation.hidden = true;
+    }
+    updateReportPreview();
+    reportModalBackdrop.hidden = false;
+  }
+
   function bindEvents() {
     modeButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -462,14 +526,11 @@
     }
 
     // Demo report modal events
-    if (openDemoReportBtn && reportModalBackdrop) {
-      openDemoReportBtn.addEventListener("click", () => {
-        populateDemoSubcategories();
-        if (demoDateInput && !demoDateInput.value) {
-          demoDateInput.value = new Date().toISOString().slice(0, 10);
-        }
-        reportModalBackdrop.hidden = false;
-      });
+    if (headerReportBtn) {
+      headerReportBtn.addEventListener("click", openReportModal);
+    }
+    if (openDemoReportBtn) {
+      openDemoReportBtn.addEventListener("click", openReportModal);
     }
 
     if (closeReportModalBtn && reportModalBackdrop) {
@@ -482,7 +543,38 @@
     }
 
     if (demoCategorySelect) {
-      demoCategorySelect.addEventListener("change", populateDemoSubcategories);
+      demoCategorySelect.addEventListener("change", () => {
+        populateDemoSubcategories();
+        updateReportPreview();
+      });
+    }
+
+    [demoStatusSelect, demoSubcategorySelect, demoTitleInput, demoLocationInput, demoDateInput, demoDescInput].forEach((el) => {
+      if (el) {
+        el.addEventListener("input", updateReportPreview);
+        el.addEventListener("change", updateReportPreview);
+      }
+    });
+
+    if (previewReportBtn) {
+      previewReportBtn.addEventListener("click", updateReportPreview);
+    }
+
+    if (demoPhotoInput) {
+      demoPhotoInput.addEventListener("change", () => {
+        const file = demoPhotoInput.files && demoPhotoInput.files[0];
+        if (!file) {
+          uploadedPreviewDataUrl = "";
+          updateReportPreview();
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          uploadedPreviewDataUrl = String(ev.target?.result || "");
+          updateReportPreview();
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     if (demoReportForm) {
@@ -491,16 +583,18 @@
         if (!window.LFStorage) return;
 
         window.LFStorage.addDemoReport({
-          status: document.getElementById("demo-status").value,
+          status: demoStatusSelect.value,
           category: demoCategorySelect.value,
           subcategory: demoSubcategorySelect.value,
-          color: document.getElementById("demo-color").value,
-          title: document.getElementById("demo-title").value,
-          location: document.getElementById("demo-location").value,
+          color: demoColorInput.value,
+          title: demoTitleInput.value,
+          location: demoLocationInput.value,
           date: demoDateInput.value,
-          shortDescription: document.getElementById("demo-desc").value
+          shortDescription: demoDescInput.value,
+          image: uploadedPreviewDataUrl
         });
 
+        uploadedPreviewDataUrl = "";
         demoReportForm.reset();
         reportModalBackdrop.hidden = true;
         state.mode = "match";
@@ -529,4 +623,9 @@
   renderCategoryTabs();
   renderSubcategoryBar();
   renderActiveView();
+
+  if (initialListingId) {
+    const target = getListings().find((item) => item.id === initialListingId);
+    if (target) openListingModal(target);
+  }
 })();

@@ -26,6 +26,9 @@
       <nav class="header-nav" aria-label="Primary navigation">
         <a href="./index.html" class="nav-link">Home</a>
         <a href="./browse.html" class="nav-link" aria-current="page">Browse</a>
+        <button type="button" id="header-report-btn" class="btn btn-primary header-cta">
+          Report Lost / Found
+        </button>
       </nav>
     </div>
   </header>
@@ -215,80 +218,112 @@
     </div>
   </div>
 
-  <!-- Add Demo Report Modal -->
+  <!-- Report Lost / Found Demonstration Modal -->
   <div id="report-modal-backdrop" class="lf-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="report-modal-title" hidden>
-    <div class="lf-modal" style="max-width: 620px;">
+    <div class="lf-modal" style="max-width: 820px;">
       <div class="lf-modal-header">
         <div>
-          <p class="eyebrow">Local Demonstration</p>
+          <p class="eyebrow">Frontend-Only Demonstration</p>
           <h2 id="report-modal-title" class="serif-display" style="margin: 0.25rem 0 0; font-size: 1.75rem;">
-            Add Demo Lost or Found Report
+            Report Lost or Found
           </h2>
         </div>
-        <button type="button" id="close-report-modal" class="lf-modal-close" aria-label="Close demo report form">
+        <button type="button" id="close-report-modal" class="lf-modal-close" aria-label="Close report form">
           &times;
         </button>
       </div>
 
-      <form id="demo-report-form" class="demo-form" style="margin-top: 1.25rem;">
-        <div class="demo-form-row">
-          <div class="form-field">
-            <label for="demo-status">Report Type</label>
-            <select id="demo-status" required>
-              <option value="lost">Lost</option>
-              <option value="found">Found</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="demo-category">Category</label>
-            <select id="demo-category" required>
-              <option value="items">Items</option>
-              <option value="pets">Pets</option>
-              <option value="people">People</option>
-            </select>
-          </div>
-        </div>
+      <p class="storage-note" style="margin-top: 0.75rem;">
+        Preview how reporting works without an account or server. No data is sent to a backend; optional local saving uses your browser&rsquo;s LocalStorage only.
+      </p>
 
-        <div class="demo-form-row">
-          <div class="form-field">
-            <label for="demo-subcategory">Subcategory</label>
-            <select id="demo-subcategory" required></select>
+      <div class="report-modal-grid">
+        <form id="demo-report-form" class="demo-form" style="margin-top: 0;">
+          <div class="demo-form-row">
+            <div class="form-field">
+              <label for="demo-status">Report Type</label>
+              <select id="demo-status" required>
+                <option value="lost">Report Lost</option>
+                <option value="found">Report Found</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="demo-category">Category</label>
+              <select id="demo-category" required>
+                <option value="items">Items</option>
+                <option value="pets">Pets</option>
+                <option value="people">People</option>
+              </select>
+            </div>
           </div>
-          <div class="form-field">
-            <label for="demo-color">Colour (Optional)</label>
-            <input type="text" id="demo-color" placeholder="e.g. Black, Brown, Golden">
+
+          <div class="demo-form-row">
+            <div class="form-field">
+              <label for="demo-subcategory">Subcategory</label>
+              <select id="demo-subcategory" required></select>
+            </div>
+            <div class="form-field">
+              <label for="demo-color">Colour (Optional)</label>
+              <input type="text" id="demo-color" placeholder="e.g. Black, Brown, Golden">
+            </div>
           </div>
-        </div>
 
-        <div class="form-field">
-          <label for="demo-title">Title</label>
-          <input type="text" id="demo-title" required placeholder="e.g. Black Leather Wallet">
-        </div>
-
-        <div class="demo-form-row">
           <div class="form-field">
-            <label for="demo-location">Location</label>
-            <input type="text" id="demo-location" required placeholder="e.g. Central Station">
+            <label for="demo-title">Title</label>
+            <input type="text" id="demo-title" required placeholder="e.g. Black Leather Wallet">
           </div>
+
+          <div class="demo-form-row">
+            <div class="form-field">
+              <label for="demo-location">Location</label>
+              <input type="text" id="demo-location" required placeholder="e.g. Central Station">
+            </div>
+            <div class="form-field">
+              <label for="demo-date">Date</label>
+              <input type="date" id="demo-date" required>
+            </div>
+          </div>
+
           <div class="form-field">
-            <label for="demo-date">Date</label>
-            <input type="date" id="demo-date" required>
+            <label for="demo-desc">Description</label>
+            <textarea id="demo-desc" required placeholder="Describe key identifying features..."></textarea>
           </div>
-        </div>
 
-        <div class="form-field">
-          <label for="demo-desc">Description</label>
-          <textarea id="demo-desc" required placeholder="Describe key identifying features..."></textarea>
-        </div>
+          <div class="form-field">
+            <label for="demo-photo">Upload Photograph (Local Preview Only)</label>
+            <input type="file" id="demo-photo" accept="image/*">
+          </div>
 
-        <p class="storage-note" style="margin: 0;">
-          Saved only to your browser&rsquo;s LocalStorage (<code>lf_demo_reports_v1</code>). Sample listings are never overwritten.
-        </p>
+          <div class="report-form-actions">
+            <button type="button" id="preview-report-btn" class="btn btn-secondary">
+              Update Preview
+            </button>
+            <button type="submit" id="save-demo-report-btn" class="btn btn-primary">
+              Save Local Demo &amp; Run Match
+            </button>
+          </div>
+        </form>
 
-        <div>
-          <button type="submit" class="btn btn-primary">Save Demo Report &amp; Run Match</button>
-        </div>
-      </form>
+        <aside class="report-preview-pane" aria-label="Live report preview">
+          <p class="eyebrow" style="margin-bottom: 0.75rem;">Report Preview</p>
+          <div id="report-preview-card" class="listing-card" style="cursor: default;">
+            <div class="listing-media">
+              <img id="preview-card-img" src="./assets/images/category-items.jpg" alt="Report preview photograph">
+              <span id="preview-card-badge" class="status-badge status-badge--lost">Lost</span>
+            </div>
+            <div class="listing-body">
+              <span id="preview-card-taxonomy" class="listing-taxonomy">Items &middot; Mobile Phone</span>
+              <h3 id="preview-card-title" class="listing-title">Your Report Title</h3>
+              <p id="preview-card-desc" class="listing-desc">Enter details on the left to see a live preview of your report.</p>
+              <div class="listing-meta">
+                <span id="preview-card-location">Location</span>
+                <time id="preview-card-date">Today</time>
+              </div>
+            </div>
+          </div>
+          <div id="report-demo-confirmation" class="demo-confirmation" hidden></div>
+        </aside>
+      </div>
     </div>
   </div>
 

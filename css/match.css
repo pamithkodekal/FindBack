@@ -495,10 +495,32 @@
   color: var(--color-ink-subtle);
 }
 
+/* Report Modal Two-Column Preview Grid */
+.report-modal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+  align-items: start;
+}
+
+.report-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.report-preview-pane {
+  position: sticky;
+  top: 0;
+}
+
 @media (max-width: 768px) {
   .match-pair-grid,
   .compare-grid,
-  .demo-form-row {
+  .demo-form-row,
+  .report-modal-grid {
     grid-template-columns: 1fr;
   }
 }
