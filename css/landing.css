@@ -215,6 +215,83 @@
   line-height: 1.65;
 }
 
+/* Why This Matters & Comparison */
+.why-section {
+  padding-block: clamp(3.5rem, 7vw, 5.5rem);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.why-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+.why-copy {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-base);
+  color: var(--color-ink-muted);
+  line-height: 1.7;
+  max-width: 48ch;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.compare-panel {
+  padding: var(--space-5);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.compare-panel--highlight {
+  background-color: var(--color-surface-elevated);
+  border-color: var(--color-accent);
+}
+
+.compare-panel-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.compare-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  line-height: 1.55;
+}
+
+.compare-list li {
+  padding-left: 1.15rem;
+  position: relative;
+}
+
+.compare-list li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  color: var(--color-slate);
+}
+
+.compare-panel--highlight .compare-list li::before {
+  content: "✓";
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
 /* Closing Editorial Callout */
 .closing-cta {
   padding-block: clamp(3.5rem, 7vw, 5.5rem);
@@ -240,7 +317,8 @@
 
 /* Responsive Breakpoints */
 @media (max-width: 960px) {
-  .hero-layout {
+  .hero-layout,
+  .why-grid {
     grid-template-columns: 1fr;
     gap: var(--space-6);
   }
@@ -256,9 +334,10 @@
 }
 
 @media (max-width: 640px) {
-  .category-grid {
+  .category-grid,
+  .comparison-grid {
     grid-template-columns: 1fr;
-    gap: var(--space-8);
+    gap: var(--space-5);
   }
 
   .hero-actions {
