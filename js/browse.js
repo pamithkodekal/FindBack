@@ -11,6 +11,8 @@
     mode: "lost",       // "lost" | "found" | "match"
     category: "all",    // "all" | "people" | "pets" | "items"
     subcategory: "all", // "all" | specific subcategory string
+    location: "all",    // "all" | specific location string
+    dateDays: "all",    // "all" | "2" | "7" | "30"
     query: "",
     sort: "newest"      // "newest" | "oldest"
   };
@@ -23,6 +25,9 @@
   const subcategoryChips = document.getElementById("subcategory-chips");
   const searchInput = document.getElementById("search-input");
   const searchClear = document.getElementById("search-clear");
+  const locationFilter = document.getElementById("location-filter");
+  const dateFilter = document.getElementById("date-filter");
+  const clearFiltersBtn = document.getElementById("clear-filters-btn");
   const sortSelect = document.getElementById("sort-select");
   const listingsSection = document.getElementById("listings-section");
   const listingsHeading = document.getElementById("listings-heading");
@@ -165,6 +170,52 @@
     });
   }
 
+  function populateLocationFilter() {
+    if (!locationFilter) return;
+    const current = state.location;
+    const locs = Array.from(
+      new Set(
+        getListings()
+          .filter((i) => i.recovered !== true && i.location)
+          .map((i) => i.location.trim())
+      )
+    ).sort((a, b) => a.localeCompare(b));
+
+    locationFilter.innerHTML =
+      '<option value="all">All Locations</option>' +
+      locs.map((loc) => `<option value="${escapeHTML(loc)}">${escapeHTML(loc)}</option>`).join("");
+
+    if (locs.includes(current)) {
+      locationFilter.value = current;
+    } else {
+      state.location = "all";
+      locationFilter.value = "all";
+    }
+  }
+
+  function matchesDateRange(isoDate, daysLimit) {
+    if (daysLimit === "all") return true;
+    const limit = parseInt(daysLimit, 10);
+    if (!limit || !isoDate) return true;
+    const itemDate = new Date(isoDate + "T00:00:00");
+    if (Number.isNaN(itemDate.getTime())) return true;
+    const now = new Date();
+    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.floor((todayMidnight - itemDate) / (1000 * 60 * 60 * 24));
+    return diffDays <= limit;
+  }
+
+  function updateClearFiltersButton() {
+    if (!clearFiltersBtn) return;
+    const hasFilter =
+      state.category !== "all" ||
+      state.subcategory !== "all" ||
+      state.location !== "all" ||
+      state.dateDays !== "all" ||
+      state.query.trim().length > 0;
+    clearFiltersBtn.hidden = !hasFilter;
+  }
+
   function getFilteredListings() {
     const q = state.query.trim().toLowerCase();
 
@@ -174,6 +225,8 @@
         if (item.status !== state.mode) return false;
         if (state.category !== "all" && item.category !== state.category) return false;
         if (state.subcategory !== "all" && item.subcategory !== state.subcategory) return false;
+        if (state.location !== "all" && item.location !== state.location) return false;
+        if (!matchesDateRange(item.date, state.dateDays)) return false;
 
         if (q) {
           const haystack = [
@@ -382,6 +435,7 @@
 
   function renderActiveView() {
     updateMatchCountBadge();
+    updateClearFiltersButton();
     if (state.mode === "match") {
       listingsSection.hidden = true;
       matchSection.hidden = false;
@@ -391,6 +445,21 @@
       listingsSection.hidden = false;
       renderListings();
     }
+  }
+
+  function resetAllFilters() {
+    state.category = "all";
+    state.subcategory = "all";
+    state.location = "all";
+    state.dateDays = "all";
+    state.query = "";
+    searchInput.value = "";
+    searchClear.hidden = true;
+    if (locationFilter) locationFilter.value = "all";
+    if (dateFilter) dateFilter.value = "all";
+    renderCategoryTabs();
+    renderSubcategoryBar();
+    renderActiveView();
   }
 
   function populateDemoSubcategories() {
@@ -486,16 +555,25 @@
       });
     }
 
-    resetFiltersBtn.addEventListener("click", () => {
-      state.category = "all";
-      state.subcategory = "all";
-      state.query = "";
-      searchInput.value = "";
-      searchClear.hidden = true;
-      renderCategoryTabs();
-      renderSubcategoryBar();
-      renderActiveView();
-    });
+    if (locationFilter) {
+      locationFilter.addEventListener("change", () => {
+        state.location = locationFilter.value;
+        renderActiveView();
+      });
+    }
+
+    if (dateFilter) {
+      dateFilter.addEventListener("change", () => {
+        state.dateDays = dateFilter.value;
+        renderActiveView();
+      });
+    }
+
+    if (clearFiltersBtn) {
+      clearFiltersBtn.addEventListener("click", resetAllFilters);
+    }
+
+    resetFiltersBtn.addEventListener("click", resetAllFilters);
 
     // Listing detail modal & lightbox events
     if (closeListingModalBtn) {
@@ -618,6 +696,7 @@
   }
 
   initFromURL();
+  populateLocationFilter();
   bindEvents();
   renderModeButtons();
   renderCategoryTabs();

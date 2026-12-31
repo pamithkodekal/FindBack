@@ -100,6 +100,29 @@
           </div>
         </div>
 
+        <div class="extra-filters-row" aria-label="Location and date filters">
+          <div class="filter-group">
+            <label for="location-filter" class="filter-label">Location</label>
+            <select id="location-filter" class="filter-select">
+              <option value="all">All Locations</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="date-filter" class="filter-label">Date Range</label>
+            <select id="date-filter" class="filter-select">
+              <option value="all">Any Date</option>
+              <option value="2">Last 2 Days</option>
+              <option value="7">Last 7 Days</option>
+              <option value="30">Last 30 Days</option>
+            </select>
+          </div>
+
+          <button type="button" id="clear-filters-btn" class="btn btn-secondary filter-clear-btn" hidden>
+            Clear All Filters
+          </button>
+        </div>
+
         <div id="subcategory-bar" class="subcategory-bar" aria-label="Category-specific filters" hidden>
           <span class="subcategory-label" id="subcategory-label">Filter:</span>
           <div id="subcategory-chips" style="display: contents;"></div>
